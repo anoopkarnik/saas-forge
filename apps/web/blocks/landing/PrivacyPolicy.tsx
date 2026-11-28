@@ -3,7 +3,6 @@ import React from 'react';
 import { useTRPC } from '@/trpc/client';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import LegalPageLayout from '@/components/landing/LegalPageLayout';
-import { HackathonTrackingNotice } from '@/components/legal/HackathonTracking';
 
 const PrivacyPolicy = () => {
     const trpc = useTRPC();
@@ -116,8 +115,6 @@ const PrivacyPolicy = () => {
             <p>
                 For more information about the cookies we use and your choices regarding cookies, please visit our Cookies Policy or the Cookies section of our Privacy Policy.
             </p>
-
-            <HackathonTrackingNotice />
 
             <h3>Use of Your Personal Data</h3>
             <p>

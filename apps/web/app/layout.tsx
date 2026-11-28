@@ -41,6 +41,9 @@ export default async function RootLayout({
 
   return (
     <html lang={locale} suppressHydrationWarning className={`theme-${config["branding.theme"]}`}>
+      <head>
+        <script defer src="https://www.ship-or-die.com/hackathon/verify.js" data-site="14cc1b5cccc25684bb0152f261355ed19b1318c9" />
+      </head>
       <body className={`${geistSans.className} ${geistMono.variable} ${cyberdyne.variable} `}>
         <IntlClientProvider locale={locale} messages={getMessages(locale)}>
         <TRPCReactProvider>

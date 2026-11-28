@@ -50,7 +50,6 @@
     "packages/database/src/generated",
     "apps/web/app/api/scaffold",
     "apps/web/tests/integration/scaffoldRoute.test.ts",
-    "apps/web/components/analytics/AnalyticsProvider.hackathon.test.tsx",
     "apps/web/app/(home)/page.test.tsx",
     "packages/database/prisma/scaffold.prisma",
     "packages/database/prisma/migrations/20260817001340_project_upgrade",
@@ -94,6 +93,7 @@
     "apps/desktop/src/renderer/src/components/home/TemplateAppSidebar.tsx",
     "apps/desktop/src/renderer/src/components/home/DashboardRoute.tsx",
     "apps/mobile/app/(home)/index.tsx",
+    "apps/web/app/layout.tsx",
     "apps/web/app/(home)/page.tsx",
     "apps/web/components/home/AppSidebar.tsx",
     "apps/web/next.config.mjs",
@@ -103,7 +103,6 @@
     "apps/web/trpc/routers/_app.ts",
     "apps/web/trpc/apiRegistry.ts",
     "apps/web/lib/mcp/platform.ts",
-    "apps/web/components/legal/HackathonTracking.tsx",
     "packages/database/src/constants/blog.ts"
   ]
 }

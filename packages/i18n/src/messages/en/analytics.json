@@ -1,7 +1,7 @@
 {
   "consent": {
     "label": "Analytics consent",
-    "message": "We would like to measure how this product is used. We send ids only, never your name or email, and analytics loads only if you accept.",
+    "message": "We use optional analytics to understand how people find and use this site. It loads only if you accept. See our <privacy>privacy policy</privacy>.",
     "accept": "Accept",
     "decline": "Decline"
   }

@@ -1,7 +1,7 @@
 {
   "consent": {
     "label": "Consentimiento de analítica",
-    "message": "Nos gustaría medir cómo se usa este producto. Solo enviamos identificadores, nunca tu nombre ni tu correo, y la analítica se carga únicamente si aceptas.",
+    "message": "Usamos analítica opcional para entender cómo las personas encuentran y usan este sitio. Solo se activa si aceptas. Consulta nuestra <privacy>política de privacidad</privacy>.",
     "accept": "Aceptar",
     "decline": "Rechazar"
   }

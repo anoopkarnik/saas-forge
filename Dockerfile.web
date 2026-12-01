@@ -28,7 +28,24 @@ COPY --from=pruner /app/out/full/ .
 # a downloaded starter has none of these optional platform-only assets.
 COPY --from=pruner /scaffold-runtime/ .
 RUN pnpm --dir packages/database generate
-RUN pnpm turbo build --filter=web...
+
+FROM installer AS migrate
+CMD ["pnpm", "--dir", "packages/database", "migrate:deploy"]
+
+FROM installer AS builder
+# Next.js uses these public values in browser bundles and prerendered pages.
+ARG NEXT_PUBLIC_URL
+ARG NEXT_PUBLIC_SAAS_NAME
+ARG NEXT_PUBLIC_SITE_DESCRIPTION
+ARG NEXT_PUBLIC_CMS
+ARG NEXT_PUBLIC_THEME
+ARG NEXT_PUBLIC_SUPPORT_MAIL
+ARG NEXT_PUBLIC_PAYMENT_GATEWAY
+ARG NEXT_PUBLIC_POSTHOG_KEY
+ARG NEXT_PUBLIC_POSTHOG_HOST
+# Better Auth initializes during page collection. Use a disposable build secret.
+RUN BETTER_AUTH_SECRET="$(openssl rand -base64 32)" \
+  pnpm turbo build --filter=web... --env-mode=loose
 
 FROM base AS runner
 ENV NODE_ENV=production
@@ -40,9 +57,11 @@ WORKDIR /app
 RUN groupadd --system --gid 1001 nodejs \
   && useradd --system --uid 1001 --gid nodejs nextjs
 
-COPY --from=installer --chown=nextjs:nodejs /app/apps/web/.next/standalone ./
-COPY --from=installer --chown=nextjs:nodejs /app/apps/web/.next/static ./apps/web/.next/static
-COPY --from=installer --chown=nextjs:nodejs /app/apps/web/public ./apps/web/public
+COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/static ./apps/web/.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/apps/web/public ./apps/web/public
+# The bundled CMS reads documentation by slug at runtime.
+COPY --from=builder --chown=nextjs:nodejs /app/packages/database/src/docs ./packages/database/src/docs
 # Copy complete starter sources, including files outside Next's tracing globs.
 COPY --from=pruner --chown=nextjs:nodejs /scaffold-runtime/ ./
 

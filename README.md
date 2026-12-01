@@ -217,6 +217,26 @@ Recommended required branch protection checks:
 
 For Vercel, configure the project for `apps/web` and set preview and production environment variables separately. Required core values are `NEXT_PUBLIC_URL`, `DATABASE_URL`, and `BETTER_AUTH_SECRET`. Enable optional groups only when the matching integration is used: OAuth client IDs/secrets, `RESEND_API_KEY`, Blob/R2 storage, Upstash rate limiting, Stripe or Dodo payments, BetterStack, Google Analytics, and PageSpeed credentials.
 
+### Coolify deployment from Git
+
+1. Add this repository as a **Docker Compose** application on the server that runs HR Shikers. Set the branch to `main`, the base directory to `/`, and the Compose location to `/docker-compose.coolify.yml`. Load the Compose file in Coolify.
+2. Assign a separate HTTPS domain to the `web` service, for example `https://forge.example.com:3000`. The `:3000` suffix tells Coolify which container port to route to. The public URL is `https://forge.example.com`. The stack builds `backend-api` from `Dockerfile.backend`, and `web` reaches it privately at `http://backend-api:8000`. Assign the public domain only to `web`. [Coolify Docker Compose documentation](https://coolify.io/docs/applications/builds/docker-compose)
+3. In **Environment Variables**, set `NEXT_PUBLIC_URL` to the public URL and make it available at build time and runtime. Set the following variables as runtime only.
+
+   - `DATABASE_URL` and `BACKEND_DATABASE_URL` point to the same PostgreSQL database with pgvector. Use a direct `postgresql://` connection for Prisma and a `postgresql+asyncpg://` connection for FastAPI. The database must be reachable from the application network, and the Prisma role must be able to apply the checked-in migrations.
+   - `BETTER_AUTH_SECRET` and `BACKEND_HMAC_SECRET` are separate secrets. Generate each with `openssl rand -base64 32`. Compose supplies the HMAC secret to both application containers.
+   - `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY` configure the queue used by AI jobs. Set `INNGEST_BASE_URL` when using a self-hosted Inngest server.
+
+4. Deploy and verify `/api/healthcheck` on the public domain. The `migrate` service applies pending Prisma migrations, then `backend-api` starts and checks its database connection. `web` starts when the backend is ready. Sync `https://forge.example.com/api/inngest` with Inngest using your public domain. In **Advanced → Deployment**, choose **Deploy on push (webhooks)**. A GitHub App source supplies the push events. [Coolify GitHub Auto Deploy documentation](https://coolify.io/docs/applications/sources/github/auto-deploy)
+
+If PostgreSQL is another Coolify resource and you use its internal hostname, enable **Connect to predefined network** for the Compose app on the database's destination. [Coolify Compose networking documentation](https://coolify.io/docs/applications/builds/docker-compose#compose-networking)
+
+The Coolify stack defaults to the bundled CMS content. To use a database-backed CMS, seed a new database once with `pnpm seed` using its `DATABASE_URL` and the same `NEXT_PUBLIC_SAAS_NAME` as the deployment, then set `NEXT_PUBLIC_CMS=postgres`. For a previously seeded database, use its existing site name.
+
+To enable email sign-up, set `NEXT_PUBLIC_AUTH_EMAIL=true`, `NEXT_PUBLIC_EMAIL_CLIENT=resend`, `NEXT_PUBLIC_SUPPORT_MAIL` and `RESEND_API_KEY`. Keep provider credentials runtime only. Public variables under `web.build.args` also need build-time access and a rebuild when changed.
+
+Configure the AI providers you use in Coolify, for example `OPENAI_API_KEY` for the default RAG embedder or `NVIDIA_API_KEY` for Launchpad. The stack passes these credentials to the backend at runtime.
+
 ### Docker self-hosting
 
 The minimum Docker runtime is the web container, Postgres, `DATABASE_URL`, `NEXT_PUBLIC_URL`, and `BETTER_AUTH_SECRET`.

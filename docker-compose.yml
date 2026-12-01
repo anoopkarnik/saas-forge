@@ -13,6 +13,7 @@ services:
       context: .
       dockerfile: Dockerfile.backend
       target: api
+    command: ["uv", "run", "--no-sync", "uvicorn", "saas_forge_backend.main:app", "--host", "0.0.0.0", "--port", "8403", "--workers", "2"]
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -74,6 +75,7 @@ services:
       retries: 3
       start_period: 30s
     environment:
+      PORT: "3001"
       DATABASE_URL: ${DATABASE_URL:?}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
       NEXT_PUBLIC_URL: ${NEXT_PUBLIC_URL:?}
@@ -129,7 +131,7 @@ services:
       AI_MCP_SERVERS: ${AI_MCP_SERVERS:-}
       N8N_WEBHOOK_URL: ${N8N_WEBHOOK_URL:-}
       N8N_WEBHOOK_JWT_KEY: ${N8N_WEBHOOK_JWT_KEY:-}
-      BACKEND_URL: http://backend-api:8000
+      BACKEND_URL: http://backend-api:8403
       BACKEND_HMAC_SECRET: ${BACKEND_HMAC_SECRET:?}
       JOBS_DRIVER: inngest
       INNGEST_EVENT_KEY: ${INNGEST_EVENT_KEY:?}

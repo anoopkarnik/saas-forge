@@ -219,8 +219,8 @@ For Vercel, configure the project for `apps/web` and set preview and production 
 
 ### Coolify deployment from Git
 
-1. Add this repository as a **Docker Compose** application on the server that runs HR Shikers. Set the branch to `main`, the base directory to `/`, and the Compose location to `/docker-compose.coolify.yml`. Load the Compose file in Coolify.
-2. Assign a separate HTTPS domain to the `web` service, for example `https://forge.example.com:3000`. The `:3000` suffix tells Coolify which container port to route to. The public URL is `https://forge.example.com`. The stack builds `backend-api` from `Dockerfile.backend`, and `web` reaches it privately at `http://backend-api:8000`. Assign the public domain only to `web`. [Coolify Docker Compose documentation](https://coolify.io/docs/applications/builds/docker-compose)
+1. Add this repository as a **Docker Compose** application on the server that runs HR Shikers. Set the branch to `main`, the base directory to `/`, and the Compose location to `/docker-compose.yml`. Load the Compose file in Coolify.
+2. Assign an HTTPS domain to the `web` service, for example `https://forge.example.com:3001`. The `:3001` suffix tells Coolify to route to Next.js inside the container. The public URL is `https://forge.example.com`. Compose starts FastAPI on `8403`, and `web` reaches it privately at `http://backend-api:8403`. Assign the public domain only to `web`. [Coolify Docker Compose documentation](https://coolify.io/docs/applications/builds/docker-compose)
 3. In **Environment Variables**, set `NEXT_PUBLIC_URL` to the public URL and make it available at build time and runtime. Set the following variables as runtime only.
 
    - `DATABASE_URL` and `BACKEND_DATABASE_URL` point to the same PostgreSQL database with pgvector. Use a direct `postgresql://` connection for Prisma and a `postgresql+asyncpg://` connection for FastAPI. The database must be reachable from the application network, and the Prisma role must be able to apply the checked-in migrations.
